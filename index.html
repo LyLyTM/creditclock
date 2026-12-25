@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CreditClock — never let hackathon credits expire</title>
+<meta name="description" content="Track expiring credits and perks, see what burns first, and plan an exact-fit spend before the deadline. Offline, no account, data stays in your browser.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">⏰ CreditClock</p>
+    <h1>Never let hackathon credits expire.</h1>
+    <p class="sub">Hackathons hand out credits, points and free plans — then they quietly burn.
+    CreditClock lists every balance by expiry, flags what dies this week, and plans an
+    exact-fit spend for credit systems that refuse partial payment.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<main class="wrap grid">
+  <section class="card">
+    <h2>Your credits</h2>
+    <div id="list" class="list"></div>
+    <p class="hint">Data lives only in this browser (localStorage). No account, no server, works offline.</p>
+    <div class="row">
+      <button id="exportBtn" class="btn ghost">Export JSON</button>
+      <label class="btn ghost file">Import JSON<input id="importFile" type="file" accept=".json,application/json" hidden></label>
+      <button id="sampleBtn" class="btn ghost">Load sample data</button>
+    </div>
+    <p id="ioMsg" class="hint" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>Add a credit</h2>
+    <form id="addForm">
+      <label>Name<input name="name" required placeholder="e.g. Momen credit"></label>
+      <div class="two">
+        <label>Amount<input name="amount" type="number" min="0" step="any" required placeholder="110"></label>
+        <label>Unit<input name="unit" required placeholder="USD / credits / points"></label>
+      </div>
+      <div class="two">
+        <label>Expiry date<input name="expiry" type="date"></label>
+        <label>Account label<input name="account" placeholder="main email (label only)"></label>
+      </div>
+      <label>Use it for<input name="useFor" placeholder="e.g. Basic plan, database add-on"></label>
+      <button class="btn primary" type="submit">Add credit</button>
+      <p id="formMsg" class="hint" role="status"></p>
+    </form>
+
+    <hr>
+    <h2>Exact-fit spend planner</h2>
+    <p class="hint">Some credit systems only pay when the balance covers the <strong>whole</strong> order
+    and cannot be combined with a card. Enter a balance and candidate items; CreditClock finds the
+    combination that spends the most without going over.</p>
+    <label>Balance<input id="fitBalance" type="number" min="0" step="any" value="110"></label>
+    <label>Items, one per line as <code>name = price</code>
+      <textarea id="fitItems" rows="5">Database storage 10 GB / year = 100
+AI points 6,000,000 = 10
+Object storage 100 GB / year = 35
+Outbound transfer 500 GB = 35
+Actionflow runs 100,000 = 10</textarea>
+    </label>
+    <button id="fitBtn" class="btn primary" type="button">Plan exact-fit spend</button>
+    <div id="fitOut" class="fitout" role="status"></div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Built for Syntax Hacks 2026. Vanilla HTML/CSS/JS, no dependencies, no tracking.
+  Never paste passwords, API keys or redeem codes into any tracker — labels only.</p>
+</footer>
+
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
