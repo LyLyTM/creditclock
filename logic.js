@@ -36,6 +36,9 @@
     if (typeof c.amount !== "number" || !isFinite(c.amount) || c.amount < 0) errors.push("amount must be a number >= 0");
     if (!c.unit || !String(c.unit).trim()) errors.push("unit is required");
     if (c.expiry && !parseDate(c.expiry)) errors.push("expiry must be YYYY-MM-DD");
+    ["name", "unit", "account", "useFor"].forEach(function (k) {
+      if (c[k] != null && String(c[k]).length > 200) errors.push(k + " is too long (max 200 chars)");
+    });
     return errors;
   }
 
@@ -65,9 +68,15 @@
   // covers the WHOLE order and cannot be combined with a card. Given a
   // balance and a list of purchasable items, find the subset whose total is
   // the largest amount <= balance (subset-sum DP in integer cents).
+  var MAX_FIT_CENTS = 5000000; // DP table bound: balance up to 50,000.00
+  var MAX_FIT_WORK = 50000000; // items x cap bound, keeps the tab responsive
   function exactFit(balance, items) {
     var cap = Math.round(balance * 100);
     if (!(cap >= 0) || !Array.isArray(items)) return { total: 0, leftover: balance, items: [] };
+    if (cap > MAX_FIT_CENTS || items.length * Math.max(cap, 1) > MAX_FIT_WORK) {
+      return { total: 0, leftover: balance, items: [],
+               error: "Balance or item list too large to plan exactly (max balance 50,000.00); split it into smaller blocks." };
+    }
     var usable = items.filter(function (it) {
       return it && typeof it.price === "number" && isFinite(it.price) && it.price > 0 && Math.round(it.price * 100) <= cap;
     });
@@ -99,6 +108,7 @@
     var list = Array.isArray(data) ? data : data && data.credits;
     if (!Array.isArray(list)) return { credits: [], errors: ["expected an array or {credits:[...]}"] };
     var credits = [], errors = [];
+    if (list.length > 1000) return { credits: [], errors: ["too many items (max 1000)"] };
     list.forEach(function (c, i) {
       var errs = validateCredit(c);
       if (errs.length) errors.push("item " + i + ": " + errs.join(", "));
@@ -109,7 +119,8 @@
 
   function normalize(c) {
     return {
-      id: c.id || ("c" + Math.random().toString(36).slice(2, 9)),
+      id: (typeof c.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(c.id))
+        ? c.id : ("c" + Math.random().toString(36).slice(2, 9)),
       name: String(c.name).trim(),
       amount: c.amount,
       unit: String(c.unit).trim(),

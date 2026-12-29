@@ -19,7 +19,9 @@
   function load() {
     try {
       var raw = localStorage.getItem(KEY);
-      if (raw) return JSON.parse(raw);
+      // Stored data goes through the same validation as an import file:
+      // a corrupted or hand-edited localStorage value must not reach render.
+      if (raw) return CC.parseImport(raw).credits;
     } catch (e) { /* fall through */ }
     return sample.map(CC.normalize);
   }
@@ -101,6 +103,11 @@
   document.getElementById("importFile").addEventListener("change", function (e) {
     var file = e.target.files[0];
     if (!file) return;
+    if (file.size > 1048576) {
+      document.getElementById("ioMsg").textContent = "Import file too large (max 1 MB).";
+      e.target.value = "";
+      return;
+    }
     file.text().then(function (text) {
       var r = CC.parseImport(text);
       var msg = document.getElementById("ioMsg");
@@ -130,6 +137,7 @@
       return;
     }
     var plan = CC.exactFit(balance, items);
+    if (plan.error) { out.textContent = plan.error; out.classList.add("show"); return; }
     out.innerHTML = plan.items.length
       ? "<strong>Best spend: " + fmt(plan.total) + " of " + fmt(balance) + "</strong> (leftover " + fmt(plan.leftover) + ")<br>" +
         plan.items.map(function (it) { return "• " + esc(it.name) + " — " + fmt(it.price); }).join("<br>")

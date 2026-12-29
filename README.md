@@ -72,3 +72,14 @@ verification are the author's. Sample data in the app is illustrative.
 ## License
 
 MIT
+
+## Security notes
+
+- No account, no server, no network calls; data lives only in `localStorage`.
+- Every user-supplied string is HTML-escaped before rendering; stored data is
+  re-validated through the same path as an imported file before it renders.
+- Import files are capped at 1 MB / 1000 items, fields at 200 characters, and
+  unsafe ids are regenerated. The exact-fit planner bounds its DP table
+  (balance up to 50,000.00) instead of allocating without limit.
+- A restrictive Content-Security-Policy (`default-src 'self'`) and
+  `referrer: no-referrer` ship in `index.html`.

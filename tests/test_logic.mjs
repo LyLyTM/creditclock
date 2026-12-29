@@ -87,4 +87,23 @@ check("parseImport accepts array and wrapper, reports bad items", () => {
   assert.equal(CC.parseImport("not json").errors.length, 1);
 });
 
+check("exactFit refuses oversized balance instead of allocating a huge DP table", () => {
+  const r = CC.exactFit(1e12, [{ name: "a", price: 1 }]);
+  assert.ok(r.error);
+  assert.equal(r.items.length, 0);
+  assert.ok(CC.exactFit(50000, [{ name: "a", price: 1 }]).total >= 0);
+});
+
+check("parseImport caps item count and field length, regenerates unsafe ids", () => {
+  const many = JSON.stringify(Array.from({ length: 1001 }, () => ({ name: "A", amount: 1, unit: "USD" })));
+  assert.equal(CC.parseImport(many).credits.length, 0);
+  const long = JSON.stringify([{ name: "x".repeat(201), amount: 1, unit: "USD" }]);
+  assert.equal(CC.parseImport(long).credits.length, 0);
+  const badId = CC.parseImport('[{"id":"<script>","name":"A","amount":1,"unit":"USD"}]');
+  assert.equal(badId.credits.length, 1);
+  assert.match(badId.credits[0].id, /^[A-Za-z0-9_-]{1,64}$/);
+  const goodId = CC.parseImport('[{"id":"keep-me_1","name":"A","amount":1,"unit":"USD"}]');
+  assert.equal(goodId.credits[0].id, "keep-me_1");
+});
+
 console.log(`\n${passed} tests passed`);
